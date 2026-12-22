@@ -1,0 +1,8 @@
+numpy
+scipy
+tifffile
+urllib3
+zarr
+torch
+safetensors
+vc-delta3d
