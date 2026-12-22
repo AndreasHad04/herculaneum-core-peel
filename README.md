@@ -2,8 +2,9 @@
 
 The core of a scroll is where automated tracing stops: the sheets are folded, they touch, and a surface that starts well
 crosses onto the next sheet after a few millimetres. The PHerc0358 First Letters prize was won on exactly such a core,
-with a surface made largely by hand. This repository has two ways to get single-sheet surfaces inside a core box without
-a segmentation to start from, and measures both against that winning surface (X5c, The Greek Library Team).
+with a surface its authors peeled from the scan and corrected block by block. This repository has two ways to get
+single-sheet surfaces inside a core box without a segmentation to start from, and measures both against that winning
+surface (X5c, The Greek Library Team).
 
 ![one scan slice of the PHerc0358 core with the surfaces](figures/fig_slice.png)
 
