@@ -1,22 +1,36 @@
 # Single sheets inside crumpled scroll cores
 
 The core of a scroll is where automated tracing stops: the sheets are folded, they touch, and a surface that starts well
-crosses onto the next sheet after a few millimetres. The PHerc0358 First Letters prize was won on exactly such a core,
-with a surface its authors peeled from the scan and corrected block by block. This repository has two ways to get
-single-sheet surfaces inside a core box without a segmentation to start from, and measures both against that winning
-surface (X5c, The Greek Library Team).
+crosses onto the next sheet after a few millimetres. The obvious guide there is the phase of winding surface model v3. This
+repository follows the other thing the model predicts, the normal of the sheet, and a patch stays on its sheet longer.
+
+A patch grows from one seed point, with no segmentation to start from. Scored against surfaces that others published
+(F of precision and coverage at 4 voxels, 1 when the patch lies on the published sheet everywhere):
+
+| scroll | reference | patch | seeds | normals | normals, band snap | phase | flat plane | normals with snap better than phase |
+|---|---|---|---|---|---|---|---|---|
+| PHerc0358, crumpled core | X5c, the winners' surface | 3 mm | 24 | 0.741 | 0.760 | 0.439 | 0.213 | 23 of 24 |
+| PHerc0358, crumpled core | X5c, the winners' surface | 6 mm | 7 | 0.737 | 0.845 | 0.384 | 0.106 | 7 of 7 |
+| PHerc0139 | six published wraps, 23 to 28 | 3 mm | 36 | 0.763 | 0.824 | 0.600 | 0.215 | 30 of 36 |
+| Paris 4, inner windings | published wraps 10 to 27 | 3 mm | 24 | 0.680 | 0.683 | 0.539 | 0.202 | 18 of 24 |
+| Paris 4, inner windings | published wraps 10 to 27 | 6 mm | 24 | 0.542 | 0.598 | 0.425 | 0.108 | 20 of 24 |
+
+![the seed with the median gain on Paris 4 and on PHerc0139](figures/fig_patches.png)
+
+Left the scan slice with the published wrap and both patches, then the scan on each patch. Tinted places are more than 4
+voxels off the published wrap. On the phase the papyrus fibres break where the patch climbs onto the next sheet. These are
+the seeds with the median gain, not the best ones.
+
+On 98 of these 115 patches the normals with the band snap beat the phase. Part of the reason is how a run is merged: its
+phase needs all tiles to agree on sign and offset, the normal does not. The same 7 seeds on two runs over the PHerc0358 core
+show it. With a box of 1152 voxels the phase scores 0.566, with a box of 768 voxels 0.771, while the normals (no snap) score
+0.840 and 0.855.
 
 ![one scan slice of the PHerc0358 core with the surfaces](figures/fig_slice.png)
 
-| | needs | on the sheet of X5c | Studio's read against the read of X5c |
-|---|---|---|---|
-| face peel (`peel.py`) | nothing, no seed | 0.798 of the X5c nodes in the slab lie on a face | r 0.868 |
-| growth along the normals of winding surface model v3 (`qsurf.py`) | one seed point | F 0.849 at 3 mm, 0.464 with the phase instead of the normals | r 0.824, 0.875, 0.839 |
-
-The second one is new. Winding surface model v3 is normally used through its phase, whose level sets cross sheets in a
-core. Its symmetric tensor output holds the sheet normal, and following that normal instead of the phase keeps a patch on
-its sheet almost twice as well (F 0.849 against 0.464 over eight 3 mm patches). A short snap onto the model's sheet band
-lifts the part 4.5 to 6 mm from the seed from 0.558 to 0.755 on the sheet.
+The second tool needs no seed at all: `peel.py` ports the face peel of the PHerc0358 winners (The Greek Library Team) and
+finds sheet faces in a flat slab through the core. 0.798 of the X5c nodes in the slab lie on one of its faces, and Studio's
+read of the matching face agrees with its read of X5c at r 0.868.
 
 ![Studio on the winning surface and on ours, at the same 3D points](figures/fig_reads.png)
 
@@ -27,9 +41,10 @@ Studio's public weights read the same letters on our surfaces as on X5c. Three p
 the read of X5c far above what chance pairings of the two maps give (r 0.82 to 0.88 against a 99th percentile of 0.31 to
 0.54 over 200 random displacements).
 
-**Limits.** All of this is measured on one core, the only one with a published surface to compare with. A grown patch is
-trustworthy for about 3 mm around its seed and drifts after that. The peeled faces are much smaller on the two other
-scrolls tried (PHerc0800 and Paris 4, all under 0.15 cm2). Neither method decides which patch belongs next to which.
+**Limits.** A grown patch is trustworthy for about 3 mm around its seed and drifts after that. The gain is largest in the
+crumpled core of PHerc0358 and smaller where the sheets lie calmly. The published wraps used as reference are not perfect
+themselves. The peeled faces are much smaller on the two other scrolls tried (PHerc0800 and Paris 4, all under 0.15 cm2).
+Neither method decides which patch belongs next to which.
 
 ## Q-normal surfaces from winding surface model v3
 
@@ -43,16 +58,19 @@ or at the edge of the field.
 
 ### Does it follow the sheet
 
-Seeds on X5c inside the PHerc0358 core box, the grown cells scored against X5c (precision: cells within 4 voxels of X5c,
-coverage: X5c nodes of the same footprint within 4 voxels of a cell, F their harmonic mean), against the same growth on
-the phase gradient and against a flat plane through the seed.
+The table at the top comes from `qsurf_eval.py`: seeds on a published surface, the grown cells scored against the part of
+that surface around the seed (precision: cells within 4 voxels of it, coverage: its nodes of the same footprint within 4
+voxels of a cell, F their harmonic mean), against the same growth on the phase gradient and against a flat plane through
+the seed. A patch that climbs onto the next winding counts as a miss. The records of every seed are in `results/`.
 
-| patch width | seeds | Q normal F | phase gradient F | flat plane F |
-|---|---|---|---|---|
-| 3.0 mm | 8 | 0.849 | 0.464 | not run |
-| 6.0 mm | 8 | 0.706 | 0.396 | 0.072 |
+| scroll | volume | box, z y x | reference |
+|---|---|---|---|
+| PHerc0358 | 20250821151737, 9.362 um | 8832 to 9984, 3456 to 4608, 1920 to 3072 | X5c, The Greek Library Team |
+| PHerc0139 | 20250728140407, 9.362 um | 6400 to 7552, 3456 to 4608, 2560 to 3712 | published wraps 23 to 28 |
+| Paris 4 | 20260411134726, level 2, 9.6 um | 9408 to 10560, 2816 to 3968, 4288 to 5440 | published wraps 10 to 27 |
 
-How precision falls with distance from the seed (12 seeds, cells counted where X5c is within 60 voxels):
+How precision falls with distance from the seed in the PHerc0358 core (12 seeds, no band snap, cells counted where X5c is
+within 60 voxels):
 
 | distance from seed | 0 to 1.5 mm | 1.5 to 3 mm | 3 to 4.5 mm | 4.5 to 6 mm |
 |---|---|---|---|---|
@@ -137,10 +155,13 @@ Growth along the v3 normals, from a grid of seeds over a whole box, no reference
 python qsurf.py core358/fields.zarr patches --grid 48 --r 80 --voxel-um 9.362 --name PHerc0358__qs
 ```
 
-The comparison with X5c:
+The comparison with published surfaces (`--own` scores against the part of the mesh around the seed, which matters when one
+mesh holds many windings, `--ref-div 4` is for a mesh in the voxels of the 2.4 um scan), then the reads on X5c:
 
 ```
-python qsurf_eval.py core358/fields.zarr X5c out.json --r 80 --arms q,phase,flat
+python qsurf_eval.py core358/fields.zarr X5c.tifxyz out.json --r 40 --seeds 24 --space 40 --arms q,phase,flat --snap 1 --own
+python qsurf_eval.py p139/fields.zarr PHerc0139/w025 out.json --r 40 --seeds 6 --arms q,phase,flat --snap 1 --own
+python qsurf_eval.py paris4/fields.zarr PHercParis4/w010-027 out.json --r 40 --seeds 24 --space 60 --arms q,phase,flat --snap 1 --own --ref-div 4
 python qsurf_read.py grow core358/fields.zarr X5c.tifxyz X5c.npy read358 --r 80 --snap 0
 python render_face.py read358/qs0 VOLUME read358/stacks/qs0.npy 16
 python read_studio.py STUDIO_HF model-ema.safetensors cuda read358/stacks/qs0.npy read358/maps/qs0.npy
@@ -163,7 +184,7 @@ holds it as `X5c.tifxyz`.
 ## Licences
 
 The code is MIT (see `LICENSE`). `peel.py` ports `crossings.py` and `peel.py` of The Greek Library Team, MIT, their notice is in `LICENSE`.
-The two figures show their surface X5c and what Studio reads on it. That surface is theirs, CC BY-NC 4.0
-(github.com/l-pommeret/PHerc0358-first-letters), so the figures carry the same licence. The scan is PHerc0358 of the
-Vesuvius Challenge open data.
+`fig_slice.png` and `fig_reads.png` show their surface X5c and what Studio reads on it. That surface is theirs, CC BY-NC 4.0
+(github.com/l-pommeret/PHerc0358-first-letters), so the figures carry the same licence. `fig_patches.png` shows scans and
+published wraps of the Vesuvius Challenge open data.
 
